@@ -1,0 +1,118 @@
+{
+  "uid": "hermes-agent-monitoring",
+  "title": "Hermes agent: model calls",
+  "tags": ["hermes", "otel", "gen_ai"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "refresh": "1m",
+  "time": { "from": "now-6h", "to": "now" },
+  "templating": { "list": [] },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Tokens per minute by model",
+      "datasource": { "type": "tempo", "uid": "grafanacloud-traces" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "traceql",
+          "query": "{ resource.service.name = \"hermes-agent\" && name = \"chat.completions\" } | sum_over_time(.gen_ai.usage.total_tokens) by (.gen_ai.request.model)",
+          "step": "60s"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Time to first token, avg",
+      "datasource": { "type": "tempo", "uid": "grafanacloud-traces" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "traceql",
+          "query": "{ resource.service.name = \"hermes-agent\" && name = \"chat.completions\" } | avg_over_time(.gen_ai.server.time_to_first_token)",
+          "step": "60s"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] }
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Failed calls per minute",
+      "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(rate(gen_ai_model_calls_total{service_name=\"hermes-agent\", outcome=\"error\"}[5m])) * 60) or vector(0)"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] }
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Calls per minute by model",
+      "datasource": { "type": "tempo", "uid": "grafanacloud-traces" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "traceql",
+          "query": "{ resource.service.name = \"hermes-agent\" && name = \"chat.completions\" } | count_over_time() by (.gen_ai.request.model)",
+          "step": "60s"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Call duration, p95",
+      "datasource": { "type": "tempo", "uid": "grafanacloud-traces" },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 16 },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "traceql",
+          "query": "{ resource.service.name = \"hermes-agent\" && name = \"chat.completions\" } | quantile_over_time(duration, 0.95)",
+          "step": "60s"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Estimated cost per minute (USD, list price)",
+      "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 24 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(gen_ai_cost_usd_total{service_name=\"hermes-agent\"}[5m])) * 60"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "currencyUSD", "decimals": 5 }, "overrides": [] }
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Estimated cost, last 24h (USD, list price)",
+      "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 24 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(increase(gen_ai_cost_usd_total{service_name=\"hermes-agent\"}[24h]))"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "currencyUSD", "decimals": 3 }, "overrides": [] }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "deepseek-v4.1-flash": {
+    "in_per_mtok": 0.12,
+    "out_per_mtok": 0.48,
+    "cached_in_per_mtok": 0.0024,
+    "source": "OpenCode Console (Zen) list price, 60% off, read 2026-11-23"
+  }
+}

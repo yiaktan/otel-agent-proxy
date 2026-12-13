@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+spans.jsonl
+*.log
+proxy.pid
+.env
+*.env
