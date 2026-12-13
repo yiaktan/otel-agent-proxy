@@ -4,12 +4,13 @@
 config.yaml points model.base_url at this proxy, so a dead proxy means Hermes cannot make a single
 model call. Runs from cron every 5 minutes and restarts the proxy if /healthz does not answer.
 """
-import datetime, socket, subprocess
+import datetime, os, socket, subprocess
 
 HOST = "127" + ".0.0.1"
 PORT = 8110
-START = "/home/hermes/otel-agent-proxy/start.sh"
-LOG = "/home/hermes/otel-agent-proxy/watchdog.log"
+HERE = os.path.dirname(os.path.abspath(__file__))
+START = os.environ.get("PROXY_START", os.path.join(HERE, "start.sh"))
+LOG = os.environ.get("PROXY_LOG", os.path.join(HERE, "watchdog.log"))
 
 
 def healthy():

@@ -14,8 +14,9 @@ ENVFILE = os.environ.get("OTEL_ENV_FILE", os.path.expanduser("~/.config/otel-age
 PORT = int(os.environ.get("PORT", "8110"))
 SERVICE = os.environ.get("SERVICE_NAME", "hermes-agent")
 TRACED_PATHS = ("/chat/completions", "/completions", "/embeddings", "/responses")
-LOCAL_LOG = os.environ.get("LOCAL_LOG", os.path.expanduser("~/otel-agent-proxy/spans.jsonl"))
-PRICES = os.environ.get("PRICES", os.path.expanduser("~/otel-agent-proxy/prices.json"))
+HERE = os.path.dirname(os.path.abspath(__file__))
+LOCAL_LOG = os.environ.get("LOCAL_LOG", os.path.join(HERE, "spans.jsonl"))
+PRICES = os.environ.get("PRICES", os.path.join(HERE, "prices.json"))
 _PRICE_CACHE = {"mtime": None, "map": {}}
 
 
